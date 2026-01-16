@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TextConverter Pro</title>
+    <style>
+        :root {
+            /* 高级配色系统 */
+            --bg-color: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-primary: #0F172A; /* 深岩灰 */
+            --text-secondary: #64748B; /* 也是灰，但更柔和 */
+            --accent-gradient: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%); /* 靛蓝到紫罗兰 */
+            --accent-shadow: rgba(99, 102, 241, 0.3);
+            --border-color: #E2E8F0;
+            --focus-ring: rgba(99, 102, 241, 0.15);
+            --success-color: #10B981;
+        }
+
+        * { box-sizing: border-box; outline: none; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            /* 添加细腻的背景噪点纹理，增加质感 */
+            background-image: radial-gradient(#E2E8F0 1px, transparent 1px);
+            background-size: 24px 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            padding: 20px;
+            animation: fadeIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* 顶部标题区 */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-weight: 800;
+            font-size: 2.5rem;
+            margin: 0;
+            letter-spacing: -0.05em;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-secondary);
+            margin-top: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* 主卡片设计 */
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            /* 多层阴影制造悬浮感 */
+            box-shadow: 
+                0 4px 6px -1px rgba(0, 0, 0, 0.02), 
+                0 20px 25px -5px rgba(0, 0, 0, 0.05),
+                0 0 0 1px rgba(0,0,0,0.02);
+            padding: 8px; /* 内部留白用于包裹输入框 */
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* 输入区域容器 */
+        .input-group {
+            position: relative;
+            background: #FAFAFA;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .input-group:focus-within {
+            background: #FFF;
+            border-color: #8B5CF6; /* 聚焦时边框变色 */
+            box-shadow: 0 0 0 4px var(--focus-ring);
+        }
+
+        .label-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            background: rgba(255,255,255,0.8);
+            padding: 4px 8px;
+            border-radius: 6px;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+        }
+
+        textarea {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 50px 20px 20px 20px; /* 顶部留出空间给标签 */
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+            resize: none;
+            height: 180px;
+            font-family: inherit;
+        }
+
+        textarea::placeholder {
+            color: #CBD5E1;
+        }
+
+        /* 中间操作栏 */
+        .actions {
+            display: flex;
+            justify-content: center;
+            padding: 10px 0;
+            position: relative;
+        }
+
+        /* 转换按钮 - 视觉核心 */
+        .convert-btn {
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 10px 20px -5px var(--accent-shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 2;
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -5px var(--accent-shadow);
+        }
+
+        .convert-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* 输出区域的特殊处理 */
+        #output {
+            color: var(--text-primary);
+        }
+
+        /* 复制按钮 */
+        .copy-wrapper {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+        }
+
+        .icon-btn {
+            background: white;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .icon-btn:hover {
+            background: #F1F5F9;
+            color: var(--text-primary);
+            border-color: #CBD5E1;
+        }
+        
+        /* 简单的 SVG 图标样式 */
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Toast 提示框 */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text-primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* 动画关键帧 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .card { padding: 4px; }
+            textarea { height: 150px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Format Shift</h1>
+        <p class="subtitle">智能中英文标点格式化工具</p>
+    </header>
+
+    <div class="card">
+        <div class="input-group">
+            <span class="label-badge">Input / 原文</span>
+            <textarea id="input" placeholder="粘贴您的文本在这里...&#10;例如：你好，世界！（测试）"></textarea>
+        </div>
+
+        <div class="actions">
+            <button class="convert-btn" onclick="convert()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                格式化转换
+            </button>
+        </div>
+
+        <div class="input-group">
+            <span class="label-badge" style="color:#6366F1; background:rgba(99,102,241,0.08);">Output / 结果</span>
+            <textarea id="output" readonly placeholder="转换结果将显示在这里"></textarea>
+            
+            <div class="copy-wrapper">
+                <button class="icon-btn" onclick="copyResult()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    复制
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast">
+    <svg style="color: #10B981;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <span>内容已复制到剪贴板</span>
+</div>
+
+<script>
+    function convert() {
+        const inputField = document.getElementById('input');
+        const outputField = document.getElementById('output');
+        const text = inputField.value;
+
+        if (!text) {
+            showToast('请先输入需要转换的内容', true);
+            inputField.focus();
+            return;
+        }
+        
+        const map = {
+            '，': ',', '。': '.', '！': '!', '？': '?',
+            '：': ':', '；': ';', '“': '"', '”': '"',
+            '‘': "'", '’': "'", '（': '(', '）': ')',
+            '【': '[', '】': ']', '—': '-', '……': '...',
+            '、': ','
+        };
+
+        // 增加了一点去重的逻辑，防止连续空格
+        let result = text.replace(/[，。！？：；“”‘’（）【】—……、]/g, m => map[m]);
+        
+        // 模拟一点处理时间，让用户感觉“正在计算”，这是UX设计的小心机
+        outputField.style.opacity = '0.5';
+        setTimeout(() => {
+            outputField.value = result;
+            outputField.style.opacity = '1';
+        }, 150);
+    }
+
+    function copyResult() {
+        const output = document.getElementById('output');
+        if (!output.value) {
+            showToast('没有可复制的内容', true);
+            return;
+        }
+
+        output.select();
+        document.execCommand('copy');
+        showToast('内容已复制到剪贴板');
+    }
+
+    function showToast(message, isError = false) {
+        const toast = document.getElementById('toast');
+        const span = toast.querySelector('span');
+        const icon = toast.querySelector('svg');
+
+        span.innerText = message;
+        
+        // 简单的错误样式切换
+        if (isError) {
+            icon.style.color = '#EF4444'; // 红色
+            icon.innerHTML = '<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>';
+        } else {
+            icon.style.color = '#10B981'; // 绿色
+            icon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
+        }
+
+        toast.classList.add('show');
+        
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2500);
+    }
+</script>
+
+</body>
+</html>
